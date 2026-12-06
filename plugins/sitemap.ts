@@ -222,5 +222,9 @@ export async function generateSitemap(
   const xml = buildUrlsetXml(siteUrl, items);
 
   await fs.mkdir(publicDir, { recursive: true });
-  await Promise.all([fs.writeFile(path.join(publicDir, "sitemap.xml"), xml)]);
+  await Promise.all([
+    fs.writeFile(path.join(publicDir, "sitemap.xml"), xml),
+    fs.rm(path.join(publicDir, "sitemap-github.xml"), { force: true }),
+    fs.rm(path.join(publicDir, "sitemap-index.xml"), { force: true }),
+  ]);
 }

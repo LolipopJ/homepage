@@ -646,6 +646,8 @@ const Layout: React.FC<PageProps> = (props) => {
       {/* 初始化完成前的蒙版层 */}
       {!maskRemoved && (
         <div
+          data-layout-loading
+          aria-hidden="true"
           className={`
             absolute inset-0 z-50 overflow-hidden bg-background transition
             duration-500
@@ -874,7 +876,7 @@ const Layout: React.FC<PageProps> = (props) => {
             </div>
           </div>
 
-          {layoutInitialized && children}
+          {children}
 
           {/* 博客页的评论系统 */}
           {isPostPage && !!postSlug && (

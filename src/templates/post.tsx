@@ -223,7 +223,9 @@ export const Head = ({
       image={banner?.publicURL}
       pathname={location.pathname}
       type={isProfile ? "profile" : "article"}
-    />
+    >
+      {data.mdx.fields.isDraft && <meta name="robots" content="noindex" />}
+    </SEO>
   );
 };
 
