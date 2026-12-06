@@ -17,5 +17,12 @@ export const onRenderBody = ({ setHeadComponents }) => {
       key: "site-theme-initializer",
       dangerouslySetInnerHTML: { __html: getThemeScript() },
     }),
+    // Without JavaScript the loading overlay cannot fade out.
+    React.createElement("noscript", {
+      key: "hide-layout-loading-overlay",
+      dangerouslySetInnerHTML: {
+        __html: "<style>[data-layout-loading]{display:none}</style>",
+      },
+    }),
   ]);
 };
