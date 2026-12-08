@@ -128,7 +128,7 @@ tags:
 
 笔者心满意足地浏览着呈现在时间线项目里的 QQ 空间说说，兴趣盎然地点击了一个以前上传的视频，视频却在笔者焦虑地等待十多秒后才开始播放。这下子笔者知道又有新的问题要解决了 —— 怎么实现视频的边下载边播放？
 
-求助于搜索引擎，得知 `.mp4` 格式的视频文件本来是可以边下载边播放的。如果不能边下载边播放，则说明描述它的**视频格式信息元数据**被放置到了视频文件的中间或末尾。一个简单且常用的处理方案是使用 [`qt-faststart`](https://github.com/danielgtaylor/qtfaststart) 工具，将这些元数据移动到视频文件的头部。
+求助于搜索引擎，得知普通 `.mp4` 文件如果把索引元数据（`moov`）放在末尾，浏览器就可能得先拿到文件末尾才能开播。可以用 [`qt-faststart`](https://github.com/danielgtaylor/qtfaststart)，或用 FFmpeg 的 [`+faststart`](https://ffmpeg.org/ffmpeg-formats.html#mov_002c-mp4_002c-ismv)把它移到开头；一些分片格式不适用。如果还是要等，也看看编码能否在浏览器里播放，以及服务器是否正确支持 HTTP Range。
 
 笔者在导出说说后，发现同时包含有 `.mp4` 和 `.m3u8` 两种格式的文件。其中 `.m3u8` 是播放列表文件，还需要把里面包含的视频片段文件下载到本地，不然无法正常播放。下面的代码片段供君参考：
 
@@ -191,13 +191,13 @@ Ffmpeg.setFfmpegPath(pathToFfmpeg);
 const convertVideoToM3u8 = (videoFilePath: string, outputFilePath: string) => {
   Ffmpeg(videoFilePath)
     .outputFormat("hls")
-    .outputOptions(["-hls_list_size 0", "-hls_allow_cache 1"])
+    .outputOptions(["-hls_list_size 0"])
     .output(outputFilePath)
     .run();
 };
 ```
 
-其中 `outputOptions()` 的完整参数列表定义可以[在这里](https://ffmpeg.org/ffmpeg-formats.html#hls-2)找到。`-hls_list_size` 配置保留的视频片段数量，此处的视频格式转换并非直播场景，因此需要设为 `0`；`-hls_allow_cache` 即是否允许客户端缓视频片段，设为允许；另外 `-hls_time` 可以配置每个视频片段的长度，默认值为 `2`（秒），此处保持默认。
+其中 `outputOptions()` 的完整参数列表可以[在这里](https://ffmpeg.org/ffmpeg-formats.html#hls-2)找到。`-hls_list_size 0` 表示不截断播放列表。`-hls_time` 是目标分段时长，默认 2 秒；一般会等到目标时长过后的下一个关键帧才切。
 
 转换后的结果如下图所示：
 

@@ -1,7 +1,7 @@
 ---
 title: 部署自己的 WebDAV 服务，同步应用数据与软件配置
 date: 2025-04-03
-updated: 2025-04-05
+updated: 2026-12-08
 timeliness: -1
 categories:
   - 技术琐事
@@ -12,7 +12,7 @@ tags:
   - Self-hosted
 ---
 
-今天在使用 Next Chat 时，突然想到聊天数据应该是可以备份的，在设置里面发现它支持 WebDAV 和没听说过的 UpStash 两种文件协议，而笔者使用的其它软件又广泛支持前者进行备份同步。于是今天便来捣腾 WebDAV 并实现数据备份。
+今天在使用 Next Chat 时，突然想到聊天数据应该是可以备份的。设置里可以选择 WebDAV 或使用 Upstash 的 Redis 服务同步数据，而笔者使用的其它软件又广泛支持前者。于是今天便来捣腾 WebDAV 并实现数据备份。
 
 ## Docker 部署 WebDAV 服务
 
@@ -66,13 +66,10 @@ docker run --name webdav \
 
 ### Windows 挂载 WebDAV
 
-> 如果遇到报错：`The network path was not found`，可以尝试多连接几次，直到顺利访问。笔者暂时没有找到能够稳定连接的方案，Drive me crazy，更推荐使用其它方案访问 WebDAV。
+> [!WARNING]
+> Windows 内置的 WebClient（WebDAV）服务已经[弃用](https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features/)，默认不启动。笔者当时在这里碰到了 `The network path was not found`。如果你也遇到了，先确认当前系统还有 WebClient，再检查 HTTPS 地址和证书；连不上也可以用支持 WebDAV 的客户端，不用一直重试。
 
-笔者的 WebDAV 由 SSL 加密，因此需要首先配置 Windows Web Client 的身份验证级别，即在“运行”里输入 `regedit` 打开注册表编辑器，找到 `Computer\HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\WebClient\Parameters`，修改其中键 `BasicAuthLevel` 的值为 `2`。
-
-![修改 Windows Web Client 身份验证级别](./private-webdav/windows-webdav-auth-level.png)
-
-笔者翻阅有关 Windows 系统连接 WebDAV 的[官方文档](https://learn.microsoft.com/zh-cn/iis/publish/using-webdav/using-the-webdav-redirector#webdav-redirector-registry-settings)发现，`BasicAuthLevel` 默认值为 `1` 的时候就已经对 SSL 加密的连接启用身份验证了，但笔者仅在其值为 `2` 的时候能顺利连接上。暂且蒙在鼓里。
+对于 Basic Auth，[微软文档](https://learn.microsoft.com/zh-cn/iis/publish/using-webdav/using-the-webdav-redirector#webdav-redirector-registry-settings)中的 `BasicAuthLevel` 默认值 `1` 已允许通过 HTTPS 验证。笔者过去改成 `2` 才连上，但 `2` 连未加密的 HTTP 也放行，不建议用这个办法。
 
 右键“我的电脑”，选择“选择映射网络驱动器”，输入 WebDAV 的地址，再输入用户名和密码即可连接到服务：
 

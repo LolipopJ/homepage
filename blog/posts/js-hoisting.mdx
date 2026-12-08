@@ -130,10 +130,14 @@ console.log(foo);
 
 ## 匿名函数表达式
 
-如果将函数赋值给一个变量会怎样：
+如果将函数赋值给一个变量会怎样？为了一次看到前后的行为，这里先用 `try...catch` 接住第一次调用失败的错误。否则脚本在出错时就停了：
 
 ```js
-sayHi(); // Uncaught TypeError: sayHi is not a function
+try {
+  sayHi();
+} catch (error) {
+  console.log(error.name); // TypeError
+}
 console.log(sayHi); // undefined
 var sayHi = function () {
   console.log("Hi there!");
@@ -141,16 +145,16 @@ var sayHi = function () {
 sayHi(); // Hi there!
 ```
 
-使用匿名函数表达式时，`sayHi` 发生变量提升，但赋值为 `undefined`，因此执行 `sayHi()` 时会报错 `Uncaught TypeError: sayHi is not a function`。随后执行完赋值语句后，才成为一个可以执行的函数变量。
+`var sayHi` 的声明被提升了，但赋的函数值还没有执行到，所以第一次调用的是 `undefined`。等赋值语句跑过以后，才可以真正调用它。
 
 ## 防止变量提升
 
-在 ES6 中，提供了两个声明变量的新的命令，即现在我们最常用的 `let` 和 `const`。使用 `let` 声明的变量可以修改，而使用 `const` 声明的变量不可更改。使用 `const` 声明必须指定初始值。
+ES6 提供了 `let` 和 `const`。`let` 的绑定可以重新赋值，`const` 的绑定不行；如果它引用的是对象，对象里的属性并不会因此冻结。普通 `const` 声明需要初始值，不过 `for (const item of items)` 或 `for (const key in object)` 由循环在每次迭代时提供值，不另写初始化表达式。
 
 使用 `var`, `let` 和 `const` 声明的变量都会被“提升”，不同的是：
 
 - `var` 命令在变量的定义被执行之前就初始化变量，并拥有一个默认的 `undefined` 值。
-- `let` 与 `const` 命令会形成**暂时性死区**，在变量的定义被执行之前都**不会初始化变量**，避免在声明语句之前的不正确调用。如果定义时没有给定值的话，`let` 声明的变量会赋值为 `undefined`，而 `const` 声明如果不赋初值，在代码**解析阶段**就会直接抛出 `SyntaxError`。
+- `let` 与 `const` 命令会形成**暂时性死区**，在变量的定义被执行之前都**不会初始化变量**，避免在声明语句之前的不正确调用。如果定义时没有给定值的话，`let` 声明的变量会赋值为 `undefined`，而普通的 `const` 声明如果不赋初值，在代码**解析阶段**就会直接抛出 `SyntaxError`。
 
 关于暂时性死区的概念，援引阮一峰老师在 [ES6 入门书](https://es6.ruanyifeng.com/#docs/let)中的话：
 
@@ -160,8 +164,16 @@ sayHi(); // Hi there!
 下面是一个使用 `const` 声明函数的例子：
 
 ```js
-test(); // Uncaught ReferenceError: Cannot access 'test' before initialization
-console.log(test); // Uncaught ReferenceError: Cannot access 'test' before initialization
+try {
+  test();
+} catch (error) {
+  console.log(error.name); // ReferenceError
+}
+try {
+  console.log(test);
+} catch (error) {
+  console.log(error.name); // ReferenceError
+}
 const test = function () {
   console.log("test");
 };

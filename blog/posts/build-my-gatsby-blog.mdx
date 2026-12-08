@@ -1,7 +1,7 @@
 ---
 title: 基于 Gatsby 打造我的个人博客系统
 date: 2025-03-12
-updated: 2025-06-16
+updated: 2026-12-08
 timeliness: -1
 categories:
   - 软件开发
@@ -12,9 +12,6 @@ tags:
   - GitHub Actions
 description: 记录基于 Gatsby、React、TypeScript 与 Tailwind CSS 打造个人博客系统的实践经验，涵盖技术选型、MDX 解析、暗色模式与自动化部署。
 ---
-
-> [!WARNING]
-> 本仓库后续已持续迭代，部分实现与本文撰写时有所不同（例如已升级至 `gatsby-plugin-mdx@^5.16.0` 与 `remark-gfm@^3.0.1`、公开的 Algolia 配置已迁至 `src/constants/algolia.ts`、入口使用 `gatsby-browser.js`、CI/CD 已迁移至 Node.js 24 + pnpm 12 等）。
 
 ## 碎碎念
 
@@ -106,7 +103,7 @@ const config: GatsbyConfig = {
 };
 ```
 
-值得一提的是，由于 MDX 的语法与 Markdown 不同，它默认仅支持 CommonMark 格式，而某些非标准的 Markdown 功能如表格，需要单独配置插件启用。在上面的配置项里，笔者就引入了 `remark-gfm` 插件，它使得 `gatsby-plugin-mdx` 能够解析 GFM 格式的语法。但是由于[兼容性问题](https://github.com/gatsbyjs/gatsby/discussions/36406)，经测试，目前的 `gatsby-plugin-mdx@5.14.0` 只能搭配旧版本的 `remark-gfm@^1.0.0` 使用，不过也足够了。
+值得一提的是，由于 MDX 的语法与 Markdown 不同，它默认仅支持 CommonMark 格式，而某些非标准的 Markdown 功能如表格，需要单独配置插件启用。在上面的配置项里，笔者就引入了 `remark-gfm` 插件，它使得 `gatsby-plugin-mdx` 能够解析 GFM 格式的语法。由于[兼容性问题](https://github.com/gatsbyjs/gatsby/discussions/36406)，经测试，建议配合使用 `gatsby-plugin-mdx@5.16` 和 `remark-gfm@3`。
 
 官方教程在博客的 Frontmatter 中添加了 `slug` 属性来方便后续生成路由，但笔者更喜好 Hexo 那种文件路径驱动路由生成的模式。为此，可以在 `gatsby-node.ts` 中导出 `onCreateNode()` 方法，对于每一个 MDX 节点，根据文件路径生成 `slug` 属性：
 
@@ -208,7 +205,7 @@ export const useAllMdx = () => {
 export default useAllMdx;
 ```
 
-一个 React 组件里最多只能有**一个** `useStaticQuery()` 调用，如果您想要查询多条不同数据，要么把查询代码写到一起，要么就新建一个钩子方法（推荐）。对于全局都会使用到的数据，可以分门别类放到不同的钩子方法里，例如网站的 Metadata，就可以把查询代码放在 `src/hooks/useSiteMetadata.ts` 里。
+Gatsby 限制[每个源文件](https://www.gatsbyjs.com/docs/how-to/querying-data/use-static-query/)最多有一次 `useStaticQuery()` 调用，不是每个 React 组件一次。想查多条数据，可以合进同一个查询，或者把不同用途的查询拆到不同文件里。例如，全站都要用的 Metadata 就可以单独放进 `src/hooks/useSiteMetadata.ts`。
 
 现在，笔者需要根据博客的文件路径，自动生成访问路由，例如对于博客文件 `path/to/this-is-a-blog.mdx`，可以通过路由 `/posts/this-is-a-blog` 访问到，该怎么实现呢？官方提供了多种方案，这里笔者选择了更符合自己喜好的，在 `gatsby-node.ts` 文件里导出 `createPages()` 方法的方案，它能够以编程的方式自定义生成路由，拥有相当大的自由度：
 
@@ -688,7 +685,7 @@ export const onRouteUpdate = () => {
 笔者基于 Github Workflow 实现项目的持续集成与持续部署，可以编写工作流文件 `.github/workflows/deployment.yml` 如下：
 
 ```yml
-name: Blog System CI & CD
+name: Blog CI & CD
 
 on:
   push:
@@ -701,33 +698,31 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
-      - name: Use Node.js 20.x
-        uses: actions/setup-node@v4
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
         with:
-          node-version: 20
-          cache: "yarn"
+          version: 12
 
-      - name: Cache Yarn dependencies
-        uses: actions/cache@v4
-        id: yarn-cache
+      - name: Use Node.js 24.x
+        uses: actions/setup-node@v7
         with:
-          path: node_modules
-          key: ${{ runner.os }}-yarn-${{ hashFiles('**/yarn.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-yarn-
+          node-version: 24
+          cache: "pnpm"
 
       - name: Install dependencies
-        run: yarn install --immutable
+        run: pnpm install --frozen-lockfile
 
       - name: Build Gatsby
-        run: yarn build
+        run: pnpm build
+        env:
+          ALGOLIA_API_KEY: ${{ secrets.ALGOLIA_API_KEY }}
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:
-          personal_token: ${{ secrets.PERSONAL_ACCESS_TOKEN }} # 笔者将产物推送到了外部仓库，因此这里使用到了 Github 私人密钥
+          personal_token: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
           publish_dir: ./public
           external_repository: LolipopJ/LolipopJ.github.io
           publish_branch: main

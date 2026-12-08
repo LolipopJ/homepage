@@ -52,9 +52,9 @@ function throttle1(func, wait) {
 
 需要特别留意的是上述代码有这样一个细节：`setTimeout(() => { func.apply(this, args) }, wait)`。
 
-我们使用了箭头函数，使得 `setTimeout` 中方法内 `this` 的作用于指向绑定此节流函数的对象，而非全局 `window` 对象。
+箭头函数不另绑一个 `this`，所以定时器回调里的 `this` 沿用外层节流函数收到的值。接下来再用 `func.apply(this, args)` 把它传给普通的 `func`，事件接收者才不会丢掉。
 
-此外，如果不使用 `apply()` 方法而是直接调用函数的话，节流执行函数内的 `this` 对象仍指向的是全局的 `window` 对象，而非我们期望的绑定此节流函数的对象，因此应使用 `apply()` 传入 `this` 上下文对象。
+若直接写 `func()`，严格模式下普通函数的 `this` 是 `undefined`；浏览器经典脚本里的非严格普通函数才可能得到全局对象。如果 `func` 本身也是箭头函数，`apply()` 不会改变它在声明位置捕获的 `this`。
 
 对于实现传入上下文对象，`call()` 方法的作用和 `apply()` 相同，只是前者需要将传入的参数列举出来，而后者需要将传入的参数放在一个数组或类数组对象中。由于我们使用 `const args = arguments` 获取了函数传入的参数，而 `arguments` 是一个**类数组对象**（`apply()` 同时支持数组与类数组对象），因此选择使用 `apply()` 的方法。
 
@@ -193,7 +193,7 @@ function debounce(func, wait, immediate = false) {
 ## 在 Nuxt.js 中引入函数节流和防抖
 
 > [!WARNING]
-> 本节及下文示例基于 Vue 2 与 Nuxt 2。Vue 2 已于 2023 年 12 月 31 日停止维护（EOL），Nuxt 2 也已于 2024 年 6 月 30 日停止维护（EOL），现代项目建议使用 Vue 3 与 Nuxt 3+。
+> 本节及下文示例基于 Vue 2 与 Nuxt 2，两者都目前已停止维护。
 
 在项目的 `plugins` 目录下创建一个新的文件，例如 `main.js`。将函数节流和防抖添加为 Vue 的实例方法。如：
 
@@ -297,10 +297,7 @@ export default {
 </script>
 ```
 
-> [!WARNING]
-> `window.pageYOffset` 已被规范标记为废弃（deprecated），现代浏览器推荐直接使用 `window.scrollY`。
-
-`window.pageYOffset` 是 `window.scrollY` 的别名，前者的浏览器兼容性较好，调用时将返回文档在垂直方向已滚动的像素值。
+`window.pageYOffset` 是 `window.scrollY` 的别名，两者按 [CSSOM View 规范](https://drafts.csswg.org/cssom-view/#dom-window-pageyoffset)返回同一个垂直滚动量，新代码写 `window.scrollY` 更直观。
 
 `onScroll()` 方法可以获取当前文档在垂直方向已滚动的像素值并赋值给 `scrollVal`，而浮动按钮根据此值判断是否显示。上述代码设定当该值大于 300 时显示浮动按钮。
 

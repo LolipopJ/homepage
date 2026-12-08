@@ -193,7 +193,7 @@ turntableDom.style.transform = `rotate(${turntableBaseRotate}deg)`;
 
 最重要的环节到了，实现转盘抽奖的核心需求：转！
 
-首先实现一个支持生成小数位后 `precision` 位精度的随机数的方法，它将被用于模拟抽奖结果（当然这应当由后端完成），以及计算转盘应当旋转的角度：
+首先实现一个用于微调转盘停留角度的随机数方法。角度可以四舍五入，中奖结果可不能这么取：对 0～1 的随机数取三位小数时，0 和 1 两端只占半格，还会遇到浮点数逐项相减的误差。下面单独抽一个等概率的整数来模拟中奖结果，真正抽奖仍应由后端决定。
 
 ```ts
 const getRandomNumber = (min: number, max: number, precision: number) => {
@@ -203,7 +203,7 @@ const getRandomNumber = (min: number, max: number, precision: number) => {
 };
 ```
 
-基于刚刚实现的 `getRandomNumber()` 方法，完成我们的抽奖事件：
+这里的概率精确到千分位，可以把转盘想成有 1000 张签。超级大奖占 1 张，特等奖占 9 张，其余奖项依次分配。我们抽出 `0` 到 `999` 里的一个整数，再看它落在哪个奖项的区间里：
 
 ```ts
 const animationDuration = 5000;
@@ -215,13 +215,15 @@ lotteryBtnDom.onclick = () => {
   lotteryBtnDom.classList.add("lottery-btn--disabled");
 
   // #region 模拟抽奖结果，由后端完成
-  let prizeIndex = 0;
-  let resultNum = getRandomNumber(0, 1, 3); // 本文预设奖品的中奖概率精确到小数点后 3 位，因此这里的 `precision` 设为 3
-  while (resultNum > 0) {
-    resultNum -= prizes[prizeIndex].probability;
-    if (resultNum > 0) {
-      prizeIndex += 1;
-    }
+  const ticket = Math.floor(Math.random() * 1000);
+  let cumulativeWeight = 0;
+  const prizeIndex = prizes.findIndex(({ probability }) => {
+    cumulativeWeight += Math.round(probability * 1000);
+    return ticket < cumulativeWeight;
+  });
+  if (prizeIndex < 0) {
+    lotteryBtnDom.classList.remove("lottery-btn--disabled");
+    throw new Error("Prize weights must cover all 1000 tickets");
   }
   const prize = prizes[prizeIndex];
   // #endregion
