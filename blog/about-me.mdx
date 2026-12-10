@@ -117,7 +117,7 @@ AI 时代的巨浪推动着人大步向前，过去我的目标只是成为一�
         src: "https://img.shields.io/npm/d18m/mdimg.svg?label=Downloads",
       },
     ]}
-    description="将 Markdown 或 HTML 转换为图片的工具。基于 marked 和 Puppeteer 实现渲染与截图，提供命令行和 Node.js API，支持自定义模板、代码高亮、MathJax、Mermaid，以及插件和钩子扩展；也处理了本地资源加载、跨平台路径和临时文件等问题。"
+    description="将 Markdown 或 HTML 转换为图片的工具。基于 marked 和 Puppeteer 实现渲染与截图，提供命令行和 Node.js API，支持内置样式、自定义模板、代码高亮以及插件和钩子扩展。"
   />
   <ProjectCard
     title="gitalk-react"
@@ -139,7 +139,21 @@ AI 时代的巨浪推动着人大步向前，过去我的目标只是成为一�
         src: "https://img.shields.io/npm/d18m/gitalk-react.svg?label=Downloads",
       },
     ]}
-    description="用 TypeScript、React 和 Vite 重新实现基于 GitHub Issues 的 Gitalk 评论组件。实现评论加载、发布和 Markdown 预览，补充暗色主题、多语言、长评论折叠、输入框自适应及管理员评论高亮，并提供组件类型和预览页面。"
+    description="用 TypeScript、React 和 Vite 重新实现基于 GitHub Issues 的 Gitalk 评论组件。实现评论加载、发布和 Markdown 预览，补充暗色主题、多语言、长评论折叠、组件内回复与编辑和管理员评论高亮，提供组件类型定义和预览页面。"
+  />
+  <ProjectCard
+    title="FFXIV MomoTalk"
+    icon="💌"
+    url="https://github.com/LolipopJ/ffxiv-momotalk"
+    preview="https://raw.githubusercontent.com/LolipopJ/ffxiv-momotalk/v1.6.0.0/docs/preview.png"
+    className="col-span-full"
+    badges={[
+      {
+        alt: "ffxiv-momotalk-release",
+        src: "https://img.shields.io/github/v/release/LolipopJ/ffxiv-momotalk?logo=github&label=Release",
+      },
+    ]}
+    description="用 C# / .NET 写的 Dalamud 插件，把《蔚蓝档案》的 MomoTalk 搬进了《最终幻想 XIV》国际服。右键点好友就能打开私聊，常聊的会话可以置顶，也能换上喜欢的角色主题。支持通讯贝和固定队聊天，聊天记录用 SQLite 存在本地，还可以翻译消息、让 AI 给个回复建议。"
   />
   <ProjectCard
     title="dupimg-finder"
@@ -249,7 +263,7 @@ AI 时代的巨浪推动着人大步向前，过去我的目标只是成为一�
         src: "https://img.shields.io/github/stars/LolipopJ/PixivPreviewerL?style=flat-square&logo=github&label=Stars",
       },
     ]}
-    description="用 TypeScript 和现代构建工具整理工程。扩展作品预览、隐藏已收藏作品、元信息展示和本地标签等功能，并加入缓存及下载进度等改进。"
+    description="Pixiv 油猴插件，用 TypeScript 和现代构建工具重构工程，新增隐藏已收藏作品、元信息展示、全屏预览和本地标签等功能，并加入缓存及下载进度等改进。基于相同的逻辑和底层设计，将图片预览能力延伸到了 X 和微博。"
   />
   <ProjectCard
     title="EfficientIR"
@@ -345,19 +359,6 @@ AI 时代的巨浪推动着人大步向前，过去我的目标只是成为一�
     description="在 lowcode-engine 中整理组件加载与物料排查的 FAQ；为 what-you-need-know-about-house 搭建 VuePress 阅读页面并补充参考资料；为 qq-music-api 添加 PM2 运行脚本；在 pointconv_pytorch 中整理代码格式与说明。"
   />
 </Grid>
-
-#### 🩺 已合并到社区项目的贡献
-
-用着别人的开源项目，发现能帮上忙的地方，自然就动手修一修\~
-
-- **[hexo-theme-archer](https://github.com/fi3ework/hexo-theme-archer)**：参与多个版本的开发和维护。添加暗色模式、MathJax、Mermaid、Waline 评论和文章打赏等功能，重构文章目录的滚动定位与高亮，修复浏览器回退、特殊字符标签和移动端交互问题，同时维护主题配置、依赖和中文文档。
-- **[Umi](https://github.com/umijs/umi)**：在 Umi 4 开发阶段编写微前端、数据流、国际化、图表和 ProComponents 使用文档，改进文档站的代码高亮、目录滚动及布局；随后基于项目实践更新微前端文档。
-- **[Pixiv Plus](https://github.com/Ahaochan/Tampermonkey)**：适配 Pixiv 新版页面和搜索路由，修复搜索框、画师信息展示、标签末尾数字丢失、搜索条件错误及循环请求问题，并扩展按收藏量筛选作品的选项。
-- **[EfficientIR](https://github.com/Sg4Dylan/EfficientIR)**：修复图片不存在、重复标记删除时程序报错退出的问题，让本地图片整理更稳定。
-- **[camofox-browser](https://github.com/jo-inc/camofox-browser/pull/61)**：修复 Dockerfile 中服务端口与暴露端口不一致的问题，使默认端口映射能够正常访问服务。
-- **[uestc-course](https://github.com/Xovee/uestc-course)**：贡献操作系统、软件架构与设计、云计算和移动开发等课程资源，并补充实验与代码参考模块，方便后来的同学查阅。
-- **FFXIV 工具**：为 **[ChatTranslated](https://github.com/kelvin124124/ChatTranslated/pull/96)** 实现可持久化到磁盘的 LRU 翻译缓存，减少重启及缓存淘汰带来的重复翻译请求；为 **[tataru-assistant](https://github.com/winw1010/tataru-assistant/pull/24)** 添加自动识别语言选项；修复 **[FFXIVChnTextPatch-Souma](https://github.com/Souma-Sumire/FFXIVChnTextPatch-Souma/pull/102)** 探索笔记中部分遗漏的汉化内容。
-- **其他贡献**：修正 **[AntV X6](https://github.com/antvis/X6/pull/3368)** 文档中 React.memo 比较函数的判断逻辑；为 **[SOSCONF2020](https://github.com/YukariChiba/SOSCONF2020/pull/1)** 制作分会场与关于页面的原型；修正 **[Kuro-autosignin](https://github.com/mxyooR/Kuro-autosignin/pull/47)** Windows 通知中的拼写（Typo😄）等。
 
 ### 🎧 并非"K 歌之王"
 
